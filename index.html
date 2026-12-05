@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="pageTitle">HRM Comparator</title>
+  <meta name="description" content="Compare heart rate and GPS routes from multiple training sessions. Everything runs locally in your browser.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M4 19h5l2.5-6 4 11 3.5-8 2 3h6' fill='none' stroke='%23ff5d5d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="34" height="34">
+          <path d="M3 20h5.5l2.5-7 4 13 3.5-9 2 3H29" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <div>
+        <h1>HRM Comparator</h1>
+        <p class="tagline" data-i18n="tagline"></p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-lang="pl">PL</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
+      <button id="sampleBtn" class="btn ghost" type="button" data-i18n="loadSample"></button>
+      <button id="clearBtn" class="btn ghost danger" type="button" data-i18n="clearAll" disabled></button>
+    </div>
+  </header>
+
+  <main>
+    <section id="dropzone" class="dropzone" tabindex="0" role="button" data-i18n-aria="dropzoneAria">
+      <input id="fileInput" type="file" multiple accept=".gpx,.tcx,.fit,application/gpx+xml,application/xml,text/xml,application/vnd.ant.fit" hidden>
+      <svg class="dz-icon" viewBox="0 0 24 24" width="42" height="42" aria-hidden="true">
+        <path d="M12 16V4m0 0L7 9m5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <p class="dz-title" data-i18n-html="dropTitleHtml"></p>
+      <p class="dz-sub" data-i18n="dropSub"></p>
+    </section>
+
+    <p id="errorBox" class="error" hidden></p>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 data-i18n="sessionsTitle"></h2>
+        <span id="sessionCount" class="muted"></span>
+      </div>
+      <div id="sessionList" class="session-list"></div>
+      <p id="sessionEmpty" class="empty" data-i18n="noSessions"></p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 data-i18n="hrTitle"></h2>
+          <p class="muted" data-i18n="hrSubtitle"></p>
+        </div>
+        <div class="card-tools">
+          <label class="align">
+            <span class="align-label" data-i18n="alignLabel"></span>
+            <select id="alignMode" class="align-select" data-i18n-title="alignHint">
+              <option value="auto" data-i18n="alignAuto"></option>
+              <option value="relative" data-i18n="alignRelative"></option>
+              <option value="match" data-i18n="alignMatch"></option>
+            </select>
+          </label>
+          <button id="resetZoomBtn" class="btn ghost small" type="button" data-i18n="resetZoom"></button>
+        </div>
+      </div>
+      <div id="readout" class="readout" hidden></div>
+      <div class="charts">
+        <div class="chart-block">
+          <h3 class="chart-label" data-i18n="chartByTime"></h3>
+          <div class="chart-wrap"><canvas id="hrChartTime" role="img" aria-label="Heart rate over time"></canvas></div>
+        </div>
+        <div class="chart-block">
+          <h3 class="chart-label" data-i18n="chartByDistance"></h3>
+          <div class="chart-wrap"><canvas id="hrChartDistance" role="img" aria-label="Heart rate over distance"></canvas></div>
+        </div>
+        <p id="chartEmpty" class="empty overlay" data-i18n="chartEmpty"></p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 data-i18n="gpsTitle"></h2>
+        </div>
+      </div>
+      <div class="map-wrap">
+        <div id="map"></div>
+        <p id="mapEmpty" class="empty overlay" data-i18n="mapEmptyHidden"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p data-i18n="footer"></p>
+  </footer>
+
+  <div id="confirmDialog" class="modal" hidden>
+    <div class="modal-box" role="alertdialog" aria-modal="true">
+      <p id="confirmText" class="modal-text"></p>
+      <div class="modal-actions">
+        <button id="confirmCancel" class="btn ghost" type="button" data-i18n="cancel"></button>
+        <button id="confirmOk" class="btn danger" type="button" data-i18n="replace"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/chart.umd.min.js"></script>
+  <script src="vendor/hammer.min.js"></script>
+  <script src="vendor/chartjs-plugin-zoom.min.js"></script>
+  <script src="vendor/leaflet.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/samples.js"></script>
+  <script src="js/fit.js"></script>
+  <script src="js/parsers.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
