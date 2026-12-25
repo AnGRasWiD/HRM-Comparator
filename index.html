@@ -6,7 +6,7 @@
   <title>HRM Comparator — training session comparator</title>
   <meta name="description" content="Compare heart rate and GPS routes from multiple training sessions. Everything runs locally in your browser.">
   <link rel="stylesheet" href="vendor/leaflet.css">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=3">
 </head>
 <body>
   <header class="site-header">
@@ -53,7 +53,7 @@
         <div class="card-tools">
           <label class="align">
             <span class="align-label">Alignment</span>
-            <select id="alignMode" class="align-select" title="By time: aligns sessions by their recorded start time when all sessions have timestamps and start within 6 hours; otherwise every session starts at 0:00. By HR: slides the heart-rate traces over each other and picks the shift where their shapes match best (also works without timestamps). From start: every session starts at 0:00.">
+            <select id="alignMode" class="align-select" autocomplete="off" title="By time: aligns sessions by their recorded start time when all sessions have timestamps and start within 6 hours; otherwise every session starts at 0:00. By HR: slides the heart-rate traces over each other and picks the shift where their shapes match best (also works without timestamps). From start: every session starts at 0:00.">
               <option value="clock" selected>By time</option>
               <option value="match">By HR</option>
               <option value="relative">From start</option>
@@ -107,9 +107,9 @@
   <script src="vendor/hammer.min.js"></script>
   <script src="vendor/chartjs-plugin-zoom.min.js"></script>
   <script src="vendor/leaflet.js"></script>
-  <script src="js/samples.js"></script>
-  <script src="js/fit.js"></script>
-  <script src="js/parsers.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/samples.js?v=3"></script>
+  <script src="js/fit.js?v=3"></script>
+  <script src="js/parsers.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
 </body>
 </html>
