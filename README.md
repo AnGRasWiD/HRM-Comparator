@@ -23,10 +23,10 @@ Everything runs locally in your browser. No server, no build step, no uploads, n
 
 - **Drag & drop** (or pick) many files at once — GPX, TCX and FIT.
 - **Two stacked heart-rate charts**: over time (top) and over distance (bottom).
-- **Session alignment** on the time chart: *Auto* (by real start time when available),
-  *From start* (each session at zero) or *By HR* (match the heart-rate patterns by
-  correlation, also useful without timestamps). This fixes the common case where one
-  device started recording earlier than the other, so one curve is longer than the rest.
+- **Session alignment** on the time chart — two modes: *From start* (each session at 0:00)
+  or *By HR* (line up the heart-rate shapes themselves; also works without timestamps).
+  This fixes the common case where one device started recording earlier than the other,
+  so one curve is longer than the rest.
 - **Map** with all routes overlaid, start/finish markers, colours matched to the charts.
 - **Hover** a chart to read every session's heart rate at that moment, plus each session's
   position on the map.
@@ -82,6 +82,29 @@ js/app.js         # charts, map and interactions
 vendor/           # Chart.js, Leaflet, chartjs-plugin-zoom, Hammer (bundled locally)
 samples/          # ready-made GPX files for testing drag & drop (optional)
 ```
+
+## How the charts are compared
+
+There are two heart-rate charts: **over time** (top) and **over distance** (bottom).
+
+- The **distance** chart always starts every session at 0 km — there is no alignment.
+- The **time** chart has an **Alignment** selector with two options:
+  - **From start** — every session simply starts at 0:00, so the charts show elapsed time
+    from the moment each recording began.
+  - **By HR** — ignores clock time and lines up the heart-rate curves by their shape. Think of
+    laying one heart-rate graph on transparent paper over another and sliding it left or right
+    until the peaks and dips overlap as well as possible:
+    1. The session with the longest heart-rate trace is the reference.
+    2. Every other session is slid left and right in 5-second steps, up to 30 minutes each way.
+    3. At each position the overlapping pieces are compared with Pearson correlation (sampled
+       every 5 seconds). Positions with too little overlap — less than 30 seconds or less than
+       half of the shorter trace — are ignored.
+    4. The shift with the highest correlation wins, the leftmost curve is moved to 0:00, and
+       the applied shift is shown as `Δ` in the session list.
+
+    It uses only the heart-rate shape, so timestamps are not needed. When a file has no
+    timestamps, its time axis is the point number (0, 1, 2, …) and the same sliding and
+    correlation works on those indices.
 
 ## How it works
 
