@@ -23,10 +23,11 @@ Everything runs locally in your browser. No server, no build step, no uploads, n
 
 - **Drag & drop** (or pick) many files at once — GPX, TCX and FIT.
 - **Two stacked heart-rate charts**: over time (top) and over distance (bottom).
-- **Session alignment** on the time chart — two modes: *From start* (each session at 0:00)
-  or *By HR* (line up the heart-rate shapes themselves; also works without timestamps).
-  This fixes the common case where one device started recording earlier than the other,
-  so one curve is longer than the rest.
+- **Session alignment** on the time chart — three modes, in order: *By time* (default;
+  align by the recorded start time when available), *By HR* (line up the heart-rate shapes
+  themselves; also works without timestamps) or *From start* (each session at 0:00). This
+  fixes the common case where one device started recording earlier than the other, so one
+  curve is longer than the rest.
 - **Map** with all routes overlaid, start/finish markers, colours matched to the charts.
 - **Hover** a chart to read every session's heart rate at that moment, plus each session's
   position on the map.
@@ -88,9 +89,12 @@ samples/          # ready-made GPX files for testing drag & drop (optional)
 There are two heart-rate charts: **over time** (top) and **over distance** (bottom).
 
 - The **distance** chart always starts every session at 0 km — there is no alignment.
-- The **time** chart has an **Alignment** selector with two options:
-  - **From start** — every session simply starts at 0:00, so the charts show elapsed time
-    from the moment each recording began.
+- The **time** chart has an **Alignment** selector with three options, in this order:
+  - **By time** (default) — aligns sessions by the real start time recorded in the files
+    (their timestamps). This is what you want when several devices recorded the same
+    activity and one started a bit earlier. It requires every visible heart-rate session
+    to have timestamps and all starts to be within 6 hours of each other; otherwise it
+    falls back to *From start*.
   - **By HR** — ignores clock time and lines up the heart-rate curves by their shape. Think of
     laying one heart-rate graph on transparent paper over another and sliding it left or right
     until the peaks and dips overlap as well as possible:
@@ -105,6 +109,8 @@ There are two heart-rate charts: **over time** (top) and **over distance** (bott
     It uses only the heart-rate shape, so timestamps are not needed. When a file has no
     timestamps, its time axis is the point number (0, 1, 2, …) and the same sliding and
     correlation works on those indices.
+  - **From start** — every session simply starts at 0:00, so the charts show elapsed time
+    from the moment each recording began.
 
 ## How it works
 

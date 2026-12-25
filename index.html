@@ -53,9 +53,10 @@
         <div class="card-tools">
           <label class="align">
             <span class="align-label">Alignment</span>
-            <select id="alignMode" class="align-select" title="From start: every session starts at 0:00. By HR: slides the heart-rate traces over each other and picks the shift where their shapes match best (also works without timestamps).">
-              <option value="relative">From start</option>
+            <select id="alignMode" class="align-select" title="By time: aligns sessions by their recorded start time when all sessions have timestamps and start within 6 hours; otherwise every session starts at 0:00. By HR: slides the heart-rate traces over each other and picks the shift where their shapes match best (also works without timestamps). From start: every session starts at 0:00.">
+              <option value="clock" selected>By time</option>
               <option value="match">By HR</option>
+              <option value="relative">From start</option>
             </select>
           </label>
           <button id="resetZoomBtn" class="btn ghost small" type="button">Reset zoom</button>

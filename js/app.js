@@ -16,7 +16,7 @@
     sessions: [],
     nextId: 1,
     colorIndex: 0,
-    alignMode: 'relative',    // 'relative' | 'match'
+    alignMode: 'clock',       // 'clock' | 'match' | 'relative'
     timeOffsets: new Map(),   // session id -> seconds added to the time axis
   };
 
@@ -305,11 +305,21 @@
   /* Time-axis alignment                                                 */
   /* ------------------------------------------------------------------ */
 
+  // Wall-clock window within which sessions are treated as one shared recording.
+  const CLOCK_WINDOW_MS = 6 * 3600 * 1000;
   const MATCH_GRID_SEC = 5;      // correlation sampling step
   const MATCH_MAX_LAG_SEC = 1800; // largest shift searched (±30 min)
 
   function timeSessions() {
     return sessionsForMetric('time');
+  }
+
+  /** True when every session has a timestamp and they all start close together. */
+  function canAlignByClock(sessions) {
+    if (sessions.length < 2) return false;
+    if (sessions.some((s) => !Number.isFinite(s.startTimeMs))) return false;
+    const starts = sessions.map((s) => s.startTimeMs);
+    return Math.max(...starts) - Math.min(...starts) <= CLOCK_WINDOW_MS;
   }
 
   function hrSeries(session) {
@@ -373,8 +383,9 @@
 
   /**
    * Per-session time shift (seconds) for the current alignment mode.
-   * - relative: every session starts at 0
+   * - clock:    align by recorded start time when timestamps allow, else from start
    * - match:    align HR patterns by cross-correlation (works without timestamps)
+   * - relative: every session starts at 0
    * Offsets are normalised so the earliest visible session sits at 0.
    */
   function computeTimeOffsets() {
@@ -382,7 +393,16 @@
     const sessions = timeSessions();
     if (!sessions.length) return offsets;
 
-    if (state.alignMode === 'match') {
+    let mode = state.alignMode;
+    if (mode === 'clock' && !canAlignByClock(sessions)) mode = 'relative';
+
+    if (mode === 'clock') {
+      const starts = sessions.map((s) => s.startTimeMs).filter(Number.isFinite);
+      const min = starts.length ? Math.min(...starts) : 0;
+      for (const s of sessions) {
+        offsets.set(s.id, Number.isFinite(s.startTimeMs) ? (s.startTimeMs - min) / 1000 : 0);
+      }
+    } else if (mode === 'match') {
       const series = sessions.map((s) => ({ id: s.id, data: hrSeries(s) }));
       // Reference = the session with the longest HR trace.
       let ref = series[0];
